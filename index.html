@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>I Love You So Much Ipi</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #000;
+        font-family: sans-serif;
+    }
+
+    #text {
+        position: absolute;
+        top: 70px;
+        width: 100%;
+        text-align: center;
+        font-size: 40px;
+        font-weight: bold;
+        color: #fff;
+        text-shadow: 0 0 20px #fff, 0 0 40px #f7c8ff, 0 0 60px #ff8ad7;
+        animation: glow 2s infinite alternate;
+        letter-spacing: 2px;
+    }
+
+    @keyframes glow {
+        from { opacity: 0.7; }
+        to { opacity: 1; }
+    }
+</style>
+</head>
+<body>
+
+<div id="text">I LOVE YOU IPI</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.onresize = resize;
+
+// Partikel bokeh
+let particles = [];
+for (let i = 0; i < 80; i++) {
+    particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.4,
+        r: Math.random() * 2,
+        speed: Math.random() * 0.5 + 0.2
+    });
+}
+
+// fungsi gambar satu bunga
+function drawFlower(x, y, size, swayOffset) {
+    let t = Date.now() / 800;
+    let sway = Math.sin(t + swayOffset) * 8;
+
+    // Batang
+    ctx.strokeStyle = "#2ea44f";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + sway, y - size * 0.6, x, y - size);
+    ctx.stroke();
+
+    // Daun kiri
+    ctx.fillStyle = "#2ea44f";
+    ctx.beginPath();
+    ctx.ellipse(x - 20, y - size * 0.4, 30, 12, -0.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Daun kanan
+    ctx.beginPath();
+    ctx.ellipse(x + 20, y - size * 0.5, 30, 12, 0.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kelopak bunga
+    for (let i = 0; i < 6; i++) {
+        let angle = (Math.PI * 2 / 6) * i + Math.sin(t + i) * 0.1;
+
+        ctx.save();
+        ctx.translate(x, y - size);
+        ctx.rotate(angle);
+
+        let grad = ctx.createLinearGradient(0, 0, 0, -40);
+        grad.addColorStop(0, "#fff5ff");
+        grad.addColorStop(1, "#ffb6d1");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-15, -10, -20, -50, 0, -60);
+        ctx.bezierCurveTo(20, -50, 15, -10, 0, 0);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    // Pusat bunga
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(x, y - size, 12, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Background atas bokeh
+    particles.forEach(p => {
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        p.y += p.speed;
+        if (p.y > canvas.height * 0.4) {
+            p.y = Math.random() * 50;
+        }
+    });
+
+    // Gambar bunga (3 batang)
+    const baseY = canvas.height * 0.8;
+    const cx = canvas.width / 2;
+
+    drawFlower(cx - 120, baseY, 110, 0.4);
+    drawFlower(cx, baseY, 150, 0);
+    drawFlower(cx + 120, baseY, 120, -0.6);
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
